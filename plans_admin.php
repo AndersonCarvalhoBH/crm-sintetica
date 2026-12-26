@@ -15,6 +15,16 @@ if (!userHasPermission('planos')) {
     exit;
 }
 
+try {
+    $pdoChk = Database::getInstance()->getConnection();
+    $stChk = $pdoChk->query("SELECT `value` FROM app_settings WHERE `key` = 'sidebar_hidden_items' LIMIT 1");
+    $hiddenArr = json_decode((string)$stChk->fetchColumn(), true);
+    if (is_array($hiddenArr) && in_array('planos', $hiddenArr, true)) {
+        header('Location: admin.php');
+        exit;
+    }
+} catch (Throwable $e) {}
+
 // Page settings
 $pageTitle = 'Planos e Cupons';
 $activeMenu = 'planos';
