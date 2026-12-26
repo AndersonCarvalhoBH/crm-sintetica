@@ -1,0 +1,66 @@
+<IfModule mod_rewrite.c>
+RewriteEngine On
+
+# Landing Page Pública Captadora de Leads (Isca Digital Raio-X Gratuito)
+RewriteRule ^analisar-site/?$ analisar_site.php [QSA,NC,L]
+RewriteRule ^raio-x/?$ analisar_site.php [QSA,NC,L]
+
+# Rota amigável e limpa para o Relatório Público de Raio-X Digital (ex: /raio-x/nome-da-empresa)
+RewriteRule ^raio-x/([a-zA-Z0-9_-]+)/?$ diagnostico_publico.php?slug=$1 [QSA,NC,L]
+
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteRule ^([^\.]+)$ $1.php [NC,L]
+</IfModule>
+
+# Bloqueia acesso direto a arquivos sensiveis (dumps, backups, logs, dotfiles, scripts de deploy)
+<FilesMatch "(^\.|\.(env|sql|log|bak.*|zip|rar|7z|tar|gz|sh|ps1|py|ini|conf|jsonc|lock)$)">
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+    <IfModule !mod_authz_core.c>
+        Order deny,allow
+        Deny from all
+    </IfModule>
+</FilesMatch>
+
+<FilesMatch "^(error_log|composer\.(json|lock)|package(-lock)?\.json)$">
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+    <IfModule !mod_authz_core.c>
+        Order deny,allow
+        Deny from all
+    </IfModule>
+</FilesMatch>
+
+AddDefaultCharset UTF-8
+<IfModule mod_php.c>
+php_value default_charset UTF-8
+php_value session.gc_maxlifetime 43200
+php_value session.cookie_lifetime 43200
+</IfModule>
+<IfModule mod_php7.c>
+php_value default_charset UTF-8
+php_value session.gc_maxlifetime 43200
+php_value session.cookie_lifetime 43200
+</IfModule>
+<IfModule mod_php8.c>
+php_value default_charset UTF-8
+php_value session.gc_maxlifetime 43200
+php_value session.cookie_lifetime 43200
+</IfModule>
+<IfModule lsapi_module>
+php_value default_charset UTF-8
+php_value session.gc_maxlifetime 43200
+php_value session.cookie_lifetime 43200
+</IfModule>
+
+<IfModule mod_headers.c>
+    <FilesMatch "\.(php)$">
+        Header set Cache-Control "no-store, no-cache, must-revalidate, max-age=0"
+        Header set Pragma "no-cache"
+        Header set Expires "0"
+    </FilesMatch>
+</IfModule>
+

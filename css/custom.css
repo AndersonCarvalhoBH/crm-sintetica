@@ -1,0 +1,369 @@
+/* 
+ * Custom Styles - SINTETICA Solutions | Automation Studio CRM
+ * Identidade Visual, UX/UI & Otimizações de Responsividade Mobile
+ */
+
+:root {
+    --sintetica-bg-main: #000000;
+    --sintetica-bg-surface: #0a0a0c;
+    --sintetica-bg-card: #111114;
+    --sintetica-bg-raised: #17171c;
+    --sintetica-accent: #a855f7;
+    --sintetica-accent-hi: #c084fc;
+    --sintetica-accent-lo: #7c3aed;
+    --sintetica-accent-subtle: #3a2354;
+    --sintetica-border: rgba(255, 255, 255, 0.08);
+    --sintetica-border-accent: rgba(168, 85, 247, 0.45);
+}
+
+/* Scrollbar escura para a sidebar SINTETICA */
+#sidebar .custom-scrollbar::-webkit-scrollbar { width: 5px; }
+#sidebar .custom-scrollbar::-webkit-scrollbar-track { background: #0a0a0c; }
+#sidebar .custom-scrollbar::-webkit-scrollbar-thumb { background: #27272a; border-radius: 3px; }
+#sidebar .custom-scrollbar::-webkit-scrollbar-thumb:hover { background: #7c3aed; }
+
+@keyframes spin-slow {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+}
+
+.animate-spin-slow {
+    animation: spin-slow 8s linear infinite;
+}
+
+/* Prevenção de Auto-Zoom no iOS Safari e Melhor Touch Target */
+@media (max-width: 768px) {
+    input[type="text"],
+    input[type="email"],
+    input[type="password"],
+    input[type="number"],
+    input[type="tel"],
+    input[type="date"],
+    input[type="search"],
+    select,
+    textarea {
+        font-size: 16px !important; /* Previne auto-zoom no Safari iOS */
+        min-height: 44px;
+    }
+
+    .btn-touch {
+        min-height: 44px;
+        min-width: 44px;
+    }
+
+    /* Padding responsivo adaptativo para contêineres principais */
+    .p-8 {
+        padding: 1rem !important;
+    }
+    .px-8 {
+        padding-left: 1rem !important;
+        padding-right: 1rem !important;
+    }
+    .py-8 {
+        padding-top: 1rem !important;
+        padding-bottom: 1rem !important;
+    }
+    .pt-8 {
+        padding-top: 1rem !important;
+    }
+    .p-6 {
+        padding: 1rem !important;
+    }
+    .px-6 {
+        padding-left: 1rem !important;
+        padding-right: 1rem !important;
+    }
+
+    /* Ajustes para modais em telas pequenas */
+    .modal-content,
+    [id*="Modal"] > div {
+        max-width: 100% !important;
+        margin-left: 0.5rem !important;
+        margin-right: 0.5rem !important;
+        max-height: 94vh !important;
+    }
+
+    /* Grid Responsivo para Cards em Mobile */
+    .grid-cols-2,
+    .grid-cols-3,
+    .grid-cols-4,
+    .grid-cols-5 {
+        grid-template-columns: repeat(1, minmax(0, 1fr));
+    }
+
+    /* Manter grid de 2 colunas para cards pequenos como estatísticas se couber */
+    .grid-cols-mobile-2 {
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    }
+}
+
+/* Tabelas Responsivas com Touch Scroll Suave */
+.overflow-x-auto {
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: thin;
+}
+
+/* Prevenção de quebra de colunas de tabelas */
+table th,
+table td.nowrap {
+    white-space: nowrap;
+}
+
+/* Navegação por Abas (Tabs) Scrollável */
+.tabs-scrollable {
+    display: flex;
+    overflow-x: auto;
+    white-space: nowrap;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none; /* Firefox */
+}
+.tabs-scrollable::-webkit-scrollbar {
+    display: none; /* Chrome, Safari */
+}
+
+/* Scrollbar Customizado Suave */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: #0a0a0c; }
+::-webkit-scrollbar-thumb { background: #27272a; border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: #7c3aed; }
+
+/* ==========================================================================
+   SINTETICA SOLUTIONS — TEMA GLOBAL DARK + VIOLETA (TODAS AS PÁGINAS)
+   ========================================================================== */
+body.sintetica-dark {
+    background-color: #000000 !important;
+    color: #f4f4f5 !important;
+    font-family: 'Archivo', system-ui, sans-serif !important;
+}
+
+body.sintetica-dark main,
+body.sintetica-dark > div.flex-1 {
+    background-color: #000000 !important;
+    color: #f4f4f5;
+}
+
+/* Cabeçalhos Mobile */
+body.sintetica-dark header.lg\:hidden {
+    background-color: #0a0a0c !important;
+    border-color: rgba(255, 255, 255, 0.1) !important;
+    color: #f4f4f5 !important;
+}
+
+/* Superfícies & Cards (fora da sidebar) */
+body.sintetica-dark .bg-white,
+body.sintetica-dark .bg-white\/95,
+body.sintetica-dark .bg-white\/90,
+body.sintetica-dark .bg-white\/80,
+body.sintetica-dark .modal-content {
+    background-color: #111114 !important;
+    border-color: rgba(255, 255, 255, 0.08) !important;
+    color: #f4f4f5;
+}
+
+/* Fundos suaves (gray-50, slate-50, zinc-50) */
+body.sintetica-dark .bg-gray-50,
+body.sintetica-dark .bg-slate-50,
+body.sintetica-dark .bg-zinc-50 {
+    background-color: #0a0a0c !important;
+    border-color: rgba(255, 255, 255, 0.08) !important;
+}
+
+/* Dentro de cards/modais, gray-50/100 vira #17171c para criar contraste */
+body.sintetica-dark .bg-white .bg-gray-50,
+body.sintetica-dark .bg-white .bg-slate-50,
+body.sintetica-dark .bg-gray-100,
+body.sintetica-dark .bg-gray-200,
+body.sintetica-dark .bg-slate-100,
+body.sintetica-dark .bg-slate-200,
+body.sintetica-dark .bg-zinc-100 {
+    background-color: #17171c !important;
+    border-color: rgba(255, 255, 255, 0.08) !important;
+}
+
+/* Hovers */
+body.sintetica-dark .hover\:bg-gray-50:hover,
+body.sintetica-dark .hover\:bg-slate-50:hover,
+body.sintetica-dark .hover\:bg-gray-100:hover,
+body.sintetica-dark .hover\:bg-slate-100:hover,
+body.sintetica-dark .hover\:bg-gray-200:hover,
+body.sintetica-dark .hover\:bg-slate-200:hover {
+    background-color: #1f1f27 !important;
+}
+
+/* Tipografia & Hierarquia de Texto */
+body.sintetica-dark .text-gray-900,
+body.sintetica-dark .text-gray-800,
+body.sintetica-dark .text-slate-900,
+body.sintetica-dark .text-slate-800,
+body.sintetica-dark .text-zinc-900,
+body.sintetica-dark .text-zinc-800,
+body.sintetica-dark .text-black {
+    color: #f4f4f5 !important;
+}
+
+body.sintetica-dark .text-gray-700,
+body.sintetica-dark .text-gray-600,
+body.sintetica-dark .text-slate-700,
+body.sintetica-dark .text-slate-600,
+body.sintetica-dark .text-zinc-700,
+body.sintetica-dark .text-zinc-600 {
+    color: #a1a1aa !important;
+}
+
+body.sintetica-dark .text-gray-500,
+body.sintetica-dark .text-gray-400,
+body.sintetica-dark .text-slate-500,
+body.sintetica-dark .text-slate-400 {
+    color: #71717a !important;
+}
+
+/* Preservar texto branco em botões/banners */
+body.sintetica-dark .text-white,
+body.sintetica-dark .text-white * {
+    color: #ffffff;
+}
+
+/* Bordas e Divisores */
+body.sintetica-dark .border-gray-100,
+body.sintetica-dark .border-gray-200,
+body.sintetica-dark .border-gray-300,
+body.sintetica-dark .border-slate-100,
+body.sintetica-dark .border-slate-200,
+body.sintetica-dark .border-slate-300,
+body.sintetica-dark .border-zinc-200,
+body.sintetica-dark .divide-gray-100 > :not([hidden]) ~ :not([hidden]),
+body.sintetica-dark .divide-gray-200 > :not([hidden]) ~ :not([hidden]),
+body.sintetica-dark .divide-slate-100 > :not([hidden]) ~ :not([hidden]),
+body.sintetica-dark .divide-slate-200 > :not([hidden]) ~ :not([hidden]) {
+    border-color: rgba(255, 255, 255, 0.08) !important;
+}
+
+/* Formulários & Inputs */
+body.sintetica-dark input:not([type="checkbox"]):not([type="radio"]):not([type="color"]),
+body.sintetica-dark select,
+body.sintetica-dark textarea {
+    background-color: #17171c !important;
+    border-color: rgba(255, 255, 255, 0.12) !important;
+    color: #f4f4f5 !important;
+}
+
+body.sintetica-dark input::placeholder,
+body.sintetica-dark textarea::placeholder {
+    color: #71717a !important;
+}
+
+body.sintetica-dark input:focus,
+body.sintetica-dark select:focus,
+body.sintetica-dark textarea:focus {
+    border-color: #a855f7 !important;
+    box-shadow: 0 0 0 2px rgba(168, 85, 247, 0.25) !important;
+    outline: none !important;
+}
+
+/* Tabelas */
+body.sintetica-dark table thead,
+body.sintetica-dark table thead tr,
+body.sintetica-dark table th {
+    background-color: #17171c !important;
+    color: #a1a1aa !important;
+    border-color: rgba(255, 255, 255, 0.08) !important;
+}
+
+body.sintetica-dark table tbody tr {
+    border-color: rgba(255, 255, 255, 0.06) !important;
+}
+
+body.sintetica-dark table tbody tr:hover {
+    background-color: rgba(168, 85, 247, 0.05) !important;
+}
+
+/* Acentos Primários SINTETICA (Remapeamento Azul/Índigo -> Violeta) */
+body.sintetica-dark .bg-blue-600,
+body.sintetica-dark .bg-indigo-600 {
+    background-color: #7c3aed !important;
+}
+body.sintetica-dark .hover\:bg-blue-700:hover,
+body.sintetica-dark .hover\:bg-blue-600:hover,
+body.sintetica-dark .hover\:bg-indigo-700:hover,
+body.sintetica-dark .hover\:bg-indigo-600:hover {
+    background-color: #6d28d9 !important;
+}
+body.sintetica-dark .text-blue-600,
+body.sintetica-dark .text-blue-700,
+body.sintetica-dark .text-blue-800,
+body.sintetica-dark .text-indigo-600,
+body.sintetica-dark .text-indigo-700 {
+    color: #c084fc !important;
+}
+body.sintetica-dark .bg-blue-50,
+body.sintetica-dark .bg-blue-100,
+body.sintetica-dark .bg-indigo-50,
+body.sintetica-dark .bg-indigo-100 {
+    background-color: rgba(168, 85, 247, 0.14) !important;
+}
+body.sintetica-dark .border-blue-200,
+body.sintetica-dark .border-blue-300,
+body.sintetica-dark .border-blue-500,
+body.sintetica-dark .border-blue-600,
+body.sintetica-dark .border-indigo-200,
+body.sintetica-dark .border-indigo-500 {
+    border-color: rgba(168, 85, 247, 0.45) !important;
+}
+
+/* KPIs ativos e Kanban (Propostas / Leads / Tarefas) */
+body.sintetica-dark .kpi-card.active-kpi {
+    border-color: #a855f7 !important;
+    box-shadow: 0 0 0 2px rgba(168, 85, 247, 0.25) !important;
+}
+body.sintetica-dark .kanban-col-body.drag-over {
+    background-color: rgba(168, 85, 247, 0.08) !important;
+    border: 2px dashed #a855f7 !important;
+}
+
+/* Badges suaves no Dark Mode */
+body.sintetica-dark .bg-emerald-50,
+body.sintetica-dark .bg-emerald-100,
+body.sintetica-dark .bg-green-50,
+body.sintetica-dark .bg-green-100 {
+    background-color: rgba(52, 211, 153, 0.14) !important;
+}
+body.sintetica-dark .bg-red-50,
+body.sintetica-dark .bg-red-100,
+body.sintetica-dark .bg-rose-50,
+body.sintetica-dark .bg-rose-100 {
+    background-color: rgba(248, 113, 113, 0.14) !important;
+}
+body.sintetica-dark .bg-amber-50,
+body.sintetica-dark .bg-amber-100,
+body.sintetica-dark .bg-yellow-50,
+body.sintetica-dark .bg-yellow-100,
+body.sintetica-dark .bg-orange-50,
+body.sintetica-dark .bg-orange-100 {
+    background-color: rgba(251, 191, 36, 0.14) !important;
+}
+body.sintetica-dark .bg-purple-50,
+body.sintetica-dark .bg-purple-100,
+body.sintetica-dark .bg-violet-50,
+body.sintetica-dark .bg-violet-100 {
+    background-color: rgba(168, 85, 247, 0.16) !important;
+}
+
+/* Cards com glow sutil SINTETICA no hover */
+body.sintetica-dark .card-hover:hover {
+    border-color: rgba(168, 85, 247, 0.35) !important;
+    box-shadow: 0 12px 28px rgba(168, 85, 247, 0.12) !important;
+}
+
+/* SweetAlert2 Dark */
+body.sintetica-dark .swal2-popup {
+    background: #111114 !important;
+    color: #f4f4f5 !important;
+    border: 1px solid rgba(255, 255, 255, 0.1) !important;
+}
+body.sintetica-dark .swal2-title,
+body.sintetica-dark .swal2-html-container {
+    color: #f4f4f5 !important;
+}
+body.sintetica-dark .swal2-confirm {
+    background-color: #7c3aed !important;
+}

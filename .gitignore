@@ -1,0 +1,23 @@
+# Ambiente e segredos
+.env
+.env.*
+!.env.example
+
+# Dependências (reinstalar via composer install)
+/vendor/
+/node_modules/
+
+# Arquivos gerados em runtime / dados sensíveis
+/backups/
+/uploads/
+/logs/
+*.log
+error_log
+*.sql
+*.zip
+
+# Sistema operacional e editores
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
