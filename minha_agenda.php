@@ -20,7 +20,7 @@ try {
     $meetService = new GoogleMeetService($pdo, $_SESSION['user_id']);
     $googleConnected = $meetService->isConnected();
     $googleAuthUrl = $meetService->getAuthUrl();
-} catch (Exception $e) { /* segue sem conexao */ }
+} catch (Throwable $e) { /* segue sem conexao */ }
 
 $pageTitle = "Minha Agenda";
 $activeMenu = 'minha_agenda';

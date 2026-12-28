@@ -1,6 +1,9 @@
 <?php
 // classes/GoogleMeetService.php
-require_once __DIR__ . '/../vendor/autoload.php';
+$__autoloadPath = __DIR__ . '/../vendor/autoload.php';
+if (file_exists($__autoloadPath)) {
+    require_once $__autoloadPath;
+}
 
 class GoogleMeetService {
     private $client;
@@ -10,6 +13,10 @@ class GoogleMeetService {
     public function __construct($pdo, $userId) {
         $this->pdo = $pdo;
         $this->userId = $userId;
+
+        if (!class_exists('Google\\Client')) {
+            throw new Exception('Dependência Google API Client (vendor/) não instalada neste ambiente.');
+        }
         
         // Load config
         $config = require __DIR__ . '/../config/config.php';
