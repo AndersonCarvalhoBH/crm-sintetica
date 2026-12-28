@@ -2,6 +2,8 @@
 .env
 .env.*
 !.env.example
+!.env.deploy.example
+.deploy_manifest.json
 
 # Dependências (reinstalar via composer install)
 /vendor/
