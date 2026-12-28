@@ -115,15 +115,20 @@ try {
                 throw new RuntimeException("Não foi possível ler {$name}");
             }
             $statements = splitSqlStatements($sql);
-            foreach ($statements as $stmtSql) {
-                try {
-                    $pdo->exec($stmtSql);
-                } catch (PDOException $e) {
-                    if (isBenignMigrationError($e)) {
-                        continue;
+            $pdo->exec("SET FOREIGN_KEY_CHECKS=0;");
+            try {
+                foreach ($statements as $stmtSql) {
+                    try {
+                        $pdo->exec($stmtSql);
+                    } catch (PDOException $e) {
+                        if (isBenignMigrationError($e)) {
+                            continue;
+                        }
+                        throw new RuntimeException("Erro em {$name}: " . $e->getMessage(), 0, $e);
                     }
-                    throw new RuntimeException("Erro em {$name}: " . $e->getMessage(), 0, $e);
                 }
+            } finally {
+                $pdo->exec("SET FOREIGN_KEY_CHECKS=1;");
             }
             $stIns->execute([$name, $nextBatch]);
             echo "[MIGRATE] OK: {$name}\n";
