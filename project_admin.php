@@ -494,7 +494,7 @@ include __DIR__ . '/partials/admin_layout_start.php';
                             <label class="block text-sm font-medium text-gray-700 mb-1">Descricao</label>
                             <textarea id="projectDescription" rows="4" class="w-full px-3 py-2 border border-gray-300 rounded-lg"><?= htmlspecialchars($project['description'] ?? '') ?></textarea>
                         </div>
-                        <div class="hidden md:col-span-2 border-t border-gray-200 pt-4 mt-2 web-only-field">
+                        <div class="<?= (function_exists('isModuleEnabled') && isModuleEnabled('hospedagem')) ? '' : 'hidden ' ?>md:col-span-2 border-t border-gray-200 pt-4 mt-2 web-only-field">
                             <h3 class="text-sm font-semibold text-gray-900 mb-3">WHM / Hosting</h3>
                             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                                 <div>
@@ -695,8 +695,9 @@ include __DIR__ . '/partials/admin_layout_start.php';
                                     </div>
                                 </div>
                             </div>
-                            <!-- Seção Gerenciar Hospedagem WHM (desabilitada) -->
-                            <div id="whmManagementSection" class="hidden border border-gray-200 rounded-lg p-4 bg-gray-50" style="display: none !important;">
+                            <!-- Seção Gerenciar Hospedagem WHM -->
+                            <?php $whmProjEnabled = function_exists('isModuleEnabled') ? isModuleEnabled('hospedagem') : false; ?>
+                            <div id="whmManagementSection" class="<?= $whmProjEnabled ? '' : 'hidden ' ?>border border-gray-200 rounded-lg p-4 bg-gray-50" style="<?= ($whmProjEnabled && !empty($project['whm_account_ref'])) ? '' : 'display: none;' ?>">
                                 <h3 class="text-sm font-semibold text-gray-900 mb-3 flex items-center">
                                     <i class="fas fa-server text-blue-600 mr-2"></i>
                                     Gerenciar Hospedagem
@@ -1103,7 +1104,16 @@ include __DIR__ . '/partials/admin_layout_start.php';
                             <p class="text-sm text-gray-600">Conversas fluidas conduzidas pelo Agente IA (texto, áudio e anexos) de acordo com as respostas do cliente</p>
                         </div>
                         <?php if ($userRole !== 'client'): ?>
+                        <?php $agency360ProjEnabled = function_exists('isModuleEnabled') ? (isModuleEnabled('agencia_360_social') || isModuleEnabled('agencia_360_auditor')) : false; ?>
                         <div class="flex flex-wrap items-center gap-2">
+                            <?php if ($agency360ProjEnabled): ?>
+                            <a href="social_studio_admin.php?project_id=<?= (int)$projectId ?>" class="px-3.5 py-2 bg-pink-50 hover:bg-pink-100 text-pink-700 border border-pink-200 rounded-lg transition text-sm font-semibold">
+                                <i class="fas fa-photo-film mr-1.5"></i>Social Studio
+                            </a>
+                            <button onclick="openGenerateWebPreviewModal()" class="px-4 py-2 bg-gradient-to-r from-blue-600 to-indigo-600 text-white rounded-lg hover:from-blue-700 hover:to-indigo-700 transition text-sm font-semibold shadow-sm">
+                                <i class="fas fa-rocket mr-1.5"></i>Gerar Prévia do Site
+                            </button>
+                            <?php endif; ?>
                             <button onclick="showNewBriefingModal()" class="px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition text-sm font-medium shadow-sm">
                                 <i class="fas fa-comments mr-2"></i>Nova Entrevista IA
                             </button>
@@ -1119,7 +1129,10 @@ include __DIR__ . '/partials/admin_layout_start.php';
                         </div>
                     </div>
 
-                    <?php /* Módulos Agência 360 desabilitados para este cliente */ ?>
+                    <?php if (function_exists('isModuleEnabled') && (isModuleEnabled('agencia_360_social') || isModuleEnabled('agencia_360_auditor'))): ?>
+                    <?php include __DIR__ . '/partials/project_web_previews.php'; ?>
+                    <?php include __DIR__ . '/partials/project_briefing_dossier.php'; ?>
+                    <?php endif; ?>
                 </div>
                 <?php endif; ?>
 

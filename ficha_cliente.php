@@ -35,6 +35,9 @@ if (!userHasPermission('clientes')) {
     exit;
 }
 
+$whmModuleEnabled = isModuleEnabled('hospedagem');
+$planosModuleEnabled = isModuleEnabled('planos');
+
 function tempoComoCliente($createdAt) {
     if (empty($createdAt)) return null;
     $inicio = new DateTime($createdAt);
@@ -1108,10 +1111,12 @@ include __DIR__ . '/partials/admin_layout_start.php';
                                         <?= htmlspecialchars($client['origin']) ?>
                                     </span>
                                 </div>
+                                <?php if ($whmModuleEnabled): ?>
                                 <div>
                                     <p class="text-sm text-gray-600">WHM Account</p>
                                     <p class="font-medium"><?= htmlspecialchars($client['whm_account_ref'] ?? 'Não informado') ?></p>
                                 </div>
+                                <?php endif; ?>
                                 <div>
                                     <p class="text-sm text-gray-600">Google Drive</p>
                                     <?php if (!empty($client['drive_folder_url'])): ?>
@@ -1186,12 +1191,16 @@ include __DIR__ . '/partials/admin_layout_start.php';
                                            class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
                                            placeholder="(00) 00000-0000">
                                 </div>
+                                <?php if ($whmModuleEnabled): ?>
                                 <div>
                                     <label class="block text-sm font-medium text-gray-700 mb-1">WHM Account</label>
                                     <input type="text" name="whm_account_ref" value="<?= htmlspecialchars($client['whm_account_ref'] ?? '') ?>"
                                            class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
                                            placeholder="usuario da conta no WHM">
                                 </div>
+                                <?php else: ?>
+                                <input type="hidden" name="whm_account_ref" value="<?= htmlspecialchars($client['whm_account_ref'] ?? '') ?>">
+                                <?php endif; ?>
                                 <div class="md:col-span-2 bg-emerald-50/60 border border-emerald-200 rounded-xl p-4 my-2">
                                     <div class="flex items-center justify-between">
                                         <div class="flex items-center gap-2.5">
@@ -1702,10 +1711,12 @@ include __DIR__ . '/partials/admin_layout_start.php';
                                         <i class="fas fa-circle text-xs <?= !empty($asaasCustomerId) ? 'text-green-500' : 'text-gray-300' ?>"></i>
                                         <span class="text-xs text-gray-600">Asaas</span>
                                     </div>
+                                    <?php if ($whmModuleEnabled): ?>
                                     <div class="flex items-center gap-1" title="<?= !empty($client['whm_account']) ? 'Conectado ao WHM' : 'Não conectado ao WHM' ?>">
                                         <i class="fas fa-circle text-xs <?= !empty($client['whm_account']) ? 'text-green-500' : 'text-gray-300' ?>"></i>
                                         <span class="text-xs text-gray-600">WHM</span>
                                     </div>
+                                    <?php endif; ?>
                                 </div>
                             </div>
                             <?php if (!$hidePaymentHistory): ?>
@@ -2198,6 +2209,7 @@ include __DIR__ . '/partials/admin_layout_start.php';
                         <p class="text-xs text-gray-500 mt-1">Somente usuarios internos (nao clientes).</p>
                     </div>
 
+                    <?php if ($whmModuleEnabled): ?>
                     <div class="md:col-span-2 border-t border-gray-200 pt-4 mt-2 web-only-field">
                         <h3 class="text-sm font-semibold text-gray-900 mb-3">WHM / Hosting</h3>
                         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -2228,6 +2240,7 @@ include __DIR__ . '/partials/admin_layout_start.php';
                             </div>
                         </div>
                     </div>
+                    <?php endif; ?>
 
                     <div class="md:col-span-2 border-t border-gray-200 pt-4 mt-2">
                         <h3 class="text-sm font-semibold text-gray-900 mb-3">Cobranca</h3>
@@ -2235,8 +2248,10 @@ include __DIR__ . '/partials/admin_layout_start.php';
                             <div>
                                 <label class="block text-sm font-medium text-gray-700 mb-2">Modo</label>
                                 <select id="projectBillingMode" name="billing_mode" onchange="toggleCreateBillingFields()" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                                    <?php if ($planosModuleEnabled): ?>
                                     <option value="PLAN">Plano (Asaas Auto)</option>
-                                    <option value="MANUAL">Manual (Asaas Auto)</option>
+                                    <?php endif; ?>
+                                    <option value="MANUAL" <?= !$planosModuleEnabled ? 'selected' : '' ?>>Manual (Asaas Auto)</option>
                                     <option value="NONE">Sem cobrança</option>
                                 </select>
                             </div>
@@ -3420,10 +3435,12 @@ function generateClientDocument(e) {
                                     <span class="text-gray-600">Domínio:</span>
                                     <span class="ml-2 font-medium">${escapeHtml(project.domain || '-')}</span>
                                 </div>
+                                <?php if ($whmModuleEnabled): ?>
                                 <div>
                                     <span class="text-gray-600">WHM Account:</span>
                                     <span class="ml-2 font-medium">${escapeHtml(project.whm_account_ref || '-')}</span>
                                 </div>
+                                <?php endif; ?>
                                 <div>
                                     <span class="text-gray-600">Plano Atual:</span>
                                     <span class="ml-2 font-medium">${escapeHtml(project.plan_name || 'Sem plano')}</span>
@@ -3431,6 +3448,7 @@ function generateClientDocument(e) {
                             </div>
                         </div>
 
+                        <?php if ($whmModuleEnabled): ?>
                         <!-- Ações WHM -->
                         ${project.whm_account_ref ? `
                         <div class="border border-gray-200 rounded-lg p-4">
@@ -3452,6 +3470,7 @@ function generateClientDocument(e) {
                             <p class="text-xs text-gray-500 mt-2">Suspender/reativar a conta no servidor WHM</p>
                         </div>
                         ` : ''}
+                        <?php endif; ?>
 
                         <!-- Mudar de Plano -->
                         <div class="border border-gray-200 rounded-lg p-4">

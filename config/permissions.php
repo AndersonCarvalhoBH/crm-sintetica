@@ -47,4 +47,31 @@ function userHasPermission($permission) {
     return in_array($permission, $cache['permissions'], true);
 }
 
+/**
+ * Verifica se um módulo está habilitado (não oculto em app_settings.sidebar_hidden_items).
+ * Se o administrador reativar o módulo em Configurações > Geral, volta a retornar true.
+ */
+function isModuleEnabled($moduleKey) {
+    static $hiddenModules = null;
+    if ($hiddenModules === null) {
+        $hiddenModules = [];
+        try {
+            $pdo = Database::getInstance()->getConnection();
+            $raw = null;
+            try {
+                $st = $pdo->query("SELECT `value` FROM app_settings WHERE `key` = 'sidebar_hidden_items' LIMIT 1");
+                $raw = $st ? $st->fetchColumn() : null;
+            } catch (Throwable $eCol) {
+                $st = $pdo->query("SELECT setting_value FROM app_settings WHERE setting_key = 'sidebar_hidden_items' LIMIT 1");
+                $raw = $st ? $st->fetchColumn() : null;
+            }
+            if ($raw) {
+                $dec = json_decode((string)$raw, true);
+                if (is_array($dec)) $hiddenModules = $dec;
+            }
+        } catch (Throwable $e) {}
+    }
+    return !in_array($moduleKey, $hiddenModules, true);
+}
+
 ?>

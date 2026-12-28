@@ -1593,8 +1593,8 @@ try {
                                 <?php endif; ?>
                             </div>
 
-                            <!-- Col 2: Hospedagem e Acesso (desabilitada) -->
-                            <div class="hidden space-y-6">
+                            <!-- Col 2: Hospedagem e Acesso -->
+                            <div class="<?= (function_exists('isModuleEnabled') && isModuleEnabled('hospedagem')) ? '' : 'hidden ' ?>space-y-6">
                                 <h3 class="text-xs font-bold text-slate-400 uppercase tracking-wider border-b border-slate-100 pb-2">Hospedagem & Acesso</h3>
                                 <div id="det-hosting-box" class="hidden">
                                     <div class="flex gap-2 mb-4">
