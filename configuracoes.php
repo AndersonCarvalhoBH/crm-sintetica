@@ -7,6 +7,7 @@ if (!isset($_SESSION['user_id']) || $_SESSION['role'] !== 'admin') {
 
 $activeMenu = 'configuracoes';
 require_once 'config/database.php';
+require_once 'config/permissions.php';
 
 // Valores padrão para variáveis
 $smtpConnected = false;
@@ -309,6 +310,7 @@ try {
                         </form>
                     </div>
 
+                    <?php if (function_exists('isModuleEnabled') && isModuleEnabled('hospedagem')): ?>
                     <!-- WHM -->
                     <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
                         <div class="flex items-center justify-between mb-6">
@@ -346,6 +348,7 @@ try {
                             </div>
                         </form>
                     </div>
+                    <?php endif; ?>
                 </div>
 
                 <!-- TAB: DEPARTAMENTOS -->

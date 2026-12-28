@@ -7,6 +7,7 @@ if (!isset($_SESSION['user_id']) || $_SESSION['role'] !== 'admin') {
 
 $activeMenu = 'config-integracoes';
 require_once 'config/database.php';
+require_once 'config/permissions.php';
 
 // Valores padrão
 $whmConnected = false;
@@ -232,6 +233,7 @@ try {
                     </div>
                 </div>
 
+                <?php if (isModuleEnabled('hospedagem')): ?>
                 <!-- WHM -->
                 <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
                     <div class="flex items-center justify-between mb-6">
@@ -269,6 +271,7 @@ try {
                         </div>
                     </form>
                 </div>
+                <?php endif; ?>
 
                 <!-- GitHub Integration -->
                 <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
