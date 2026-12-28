@@ -1,0 +1,92 @@
+name: Autodeploy & Automigration (Production)
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+    inputs:
+      full_deploy:
+        description: 'Forçar envio completo de todos os arquivos via FTP'
+        required: false
+        default: 'false'
+        type: boolean
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Migrate, Seed, FTP Deploy & Validate
+    runs-on: ubuntu-latest
+
+    env:
+      DEPLOY_APP_ENV: ${{ secrets.DEPLOY_APP_ENV }}
+      DEPLOY_APP_URL: ${{ secrets.DEPLOY_APP_URL }}
+      DEPLOY_DB_HOST: ${{ secrets.DEPLOY_DB_HOST }}
+      DEPLOY_DB_PORT: ${{ secrets.DEPLOY_DB_PORT }}
+      DEPLOY_DB_NAME: ${{ secrets.DEPLOY_DB_NAME }}
+      DEPLOY_DB_USER: ${{ secrets.DEPLOY_DB_USER }}
+      DEPLOY_DB_PASS: ${{ secrets.DEPLOY_DB_PASS }}
+      DEPLOY_FTP_HOST: ${{ secrets.DEPLOY_FTP_HOST }}
+      DEPLOY_FTP_PORT: ${{ secrets.DEPLOY_FTP_PORT }}
+      DEPLOY_FTP_USER: ${{ secrets.DEPLOY_FTP_USER }}
+      DEPLOY_FTP_PASS: ${{ secrets.DEPLOY_FTP_PASS }}
+      DEPLOY_FTP_ROOT: ${{ secrets.DEPLOY_FTP_ROOT }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+
+      - name: Setup PHP 8.3
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: pdo_mysql, ftp, openssl, curl, zlib
+
+      - name: Backup pré-migração (Rollback point)
+        run: |
+          mkdir -p backups logs
+          php scripts/db_backup.php
+
+      - name: Salvar backup como artifact (7 dias)
+        uses: actions/upload-artifact@v4
+        with:
+          name: pre-migrate-backup-${{ github.run_number }}
+          path: backups/pre_migrate_*.sql.gz
+          retention-days: 7
+
+      - name: Executar Migrações (schema_migrations)
+        run: php scripts/db_migrate.php
+
+      - name: Executar Seed Idempotente
+        run: php scripts/db_seed.php
+
+      - name: Deploy via FTP
+        run: |
+          if [ "${{ inputs.full_deploy }}" = "true" ]; then
+            php scripts/ftp_deploy.php --full
+          else
+            CHANGED=$(git diff --name-only HEAD~1 HEAD 2>/dev/null || true)
+            if [ -n "$CHANGED" ]; then
+              export DEPLOY_CHANGED_FILES="$CHANGED"
+              php scripts/ftp_deploy.php
+            else
+              echo "[DEPLOY] Nenhum arquivo alterado no commit."
+            fi
+          fi
+
+      - name: Validação Pós-Deploy (HTTP 200)
+        run: |
+          APP_URL="${DEPLOY_APP_URL%/}"
+          for EP in "/login.php" "/"; do
+            STATUS=$(curl -sS -L -o /dev/null -w "%{http_code}" --max-time 20 "${APP_URL}${EP}" || echo "000")
+            echo "[VALIDATE] GET ${APP_URL}${EP} -> HTTP ${STATUS}"
+            if [ "$STATUS" != "200" ]; then
+              echo "::error::Esperado HTTP 200 em ${APP_URL}${EP}, recebido ${STATUS}"
+              exit 1
+            fi
+          done

@@ -32,16 +32,21 @@ $manifest = (!$fullMode && file_exists($manifestFile))
     ? (json_decode((string)file_get_contents($manifestFile), true) ?: [])
     : [];
 
-// Lista arquivos versionados no Git
-$cmdOut = [];
-exec('cd ' . escapeshellarg($rootDir) . ' && git ls-files', $cmdOut, $rc);
-if ($rc !== 0 || empty($cmdOut)) {
-    fwrite(STDERR, "[DEPLOY] Erro ao listar arquivos via git ls-files.\n");
-    exit(1);
+// Lista arquivos versionados no Git (ou apenas os alterados se DEPLOY_CHANGED_FILES estiver definido)
+$changedEnv = trim((string)(getenv('DEPLOY_CHANGED_FILES') ?: ''));
+if (!$fullMode && $changedEnv !== '') {
+    $cmdOut = array_values(array_filter(array_map('trim', explode("\n", $changedEnv))));
+} else {
+    $cmdOut = [];
+    exec('cd ' . escapeshellarg($rootDir) . ' && git ls-files', $cmdOut, $rc);
+    if ($rc !== 0 || empty($cmdOut)) {
+        fwrite(STDERR, "[DEPLOY] Erro ao listar arquivos via git ls-files.\n");
+        exit(1);
+    }
 }
 
-// Exclui scripts de deploy local e arquivos de exemplo do upload se desejar, mantendo estrutura limpa
-$excludePrefixes = ['.git/', 'scripts/', '.env.deploy'];
+// Exclui scripts de deploy local e arquivos internos do GitHub do upload
+$excludePrefixes = ['.git/', '.github/', 'scripts/', '.env.deploy'];
 $filesToCheck = array_values(array_filter($cmdOut, function ($f) use ($excludePrefixes, $rootDir) {
     foreach ($excludePrefixes as $p) {
         if (str_starts_with($f, $p)) return false;
@@ -53,7 +58,7 @@ $toUpload = [];
 $newManifest = $manifest;
 foreach ($filesToCheck as $rel) {
     $hash = sha1_file($rootDir . '/' . $rel);
-    if ($fullMode || ($manifest[$rel] ?? '') !== $hash) {
+    if ($fullMode || $changedEnv !== '' || ($manifest[$rel] ?? '') !== $hash) {
         $toUpload[$rel] = $hash;
     }
 }
