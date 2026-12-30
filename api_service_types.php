@@ -57,6 +57,19 @@ function listServiceTypes() {
     echo json_encode(['success' => true, 'data' => $types]);
 }
 
+function parseServicePrice($val): float {
+    if (is_numeric($val)) return (float)$val;
+    $str = trim((string)$val);
+    if ($str === '') return 0.00;
+    // Formato brasileiro (ex: "1.200,50" ou "120,00")
+    if (strpos($str, ',') !== false) {
+        $str = str_replace('.', '', $str);
+        $str = str_replace(',', '.', $str);
+    }
+    $str = preg_replace('/[^0-9.\-]/', '', $str);
+    return (float)$str;
+}
+
 function createServiceType() {
     global $pdo;
     $data = json_decode(file_get_contents('php://input'), true);
@@ -67,24 +80,14 @@ function createServiceType() {
         return;
     }
     
-    // Handle floating point value
-    $price = 0.00;
-    if (isset($data['default_price'])) {
-        $price = $data['default_price'];
-        if (is_string($price)) {
-            $price = str_replace(['.', ','], ['', '.'], $price); // Clean R$ format? Input logic handles this.
-            // Wait, front sends normalized float usually. Or string with dot.
-            // Let's rely on JSON parse or explicit cast
-            $price = (float)$price;
-        }
-    }
+    $price = isset($data['default_price']) ? parseServicePrice($data['default_price']) : 0.00;
 
     $stmt = $pdo->prepare("INSERT INTO service_types (name, description, default_price, active) VALUES (?, ?, ?, ?)");
     $stmt->execute([
         $data['name'],
         $data['description'] ?? null,
         $price,
-        isset($data['active']) ? $data['active'] : 1
+        isset($data['active']) ? (int)$data['active'] : 1
     ]);
     
     echo json_encode(['success' => true, 'id' => $pdo->lastInsertId(), 'message' => 'Service type created']);
@@ -101,17 +104,14 @@ function updateServiceType() {
         return;
     }
 
-    $price = 0.00;
-    if (isset($data['default_price'])) {
-        $price = (float)$data['default_price'];
-    }
+    $price = isset($data['default_price']) ? parseServicePrice($data['default_price']) : 0.00;
     
     $stmt = $pdo->prepare("UPDATE service_types SET name = ?, description = ?, default_price = ?, active = ? WHERE id = ?");
     $stmt->execute([
         $data['name'],
         $data['description'] ?? null,
         $price,
-        isset($data['active']) ? $data['active'] : 1,
+        isset($data['active']) ? (int)$data['active'] : 1,
         $id
     ]);
     
