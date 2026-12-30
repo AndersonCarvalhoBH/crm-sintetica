@@ -255,9 +255,8 @@ switch ($action) {
             $state    = trim($_POST['state'] ?? '');
             $personType = trim($_POST['personType'] ?? 'FISICA');
 
-            if (empty($name) || empty($email)) {
-                echo json_encode(['success' => false, 'message' => 'Nome e e-mail são obrigatórios.']);
-                exit;
+            if (empty($name)) {
+                $name = 'Cliente ' . date('d/m/Y H:i');
             }
 
             // ── Carregar API Key do Asaas ──────────────────────────────────
@@ -363,12 +362,14 @@ switch ($action) {
             }
 
             // ── Inserir no banco local ─────────────────────────────────────
-            // Verificar se e-mail já existe
-            $stmtCheck = $pdo->prepare("SELECT id FROM clients WHERE email = ?");
-            $stmtCheck->execute([$email]);
-            if ($stmtCheck->fetch()) {
-                echo json_encode(['success' => false, 'message' => 'Já existe um cliente com este e-mail.']);
-                exit;
+            // Verificar se e-mail já existe (apenas se informado)
+            if (!empty($email)) {
+                $stmtCheck = $pdo->prepare("SELECT id FROM clients WHERE email = ?");
+                $stmtCheck->execute([$email]);
+                if ($stmtCheck->fetch()) {
+                    echo json_encode(['success' => false, 'message' => 'Já existe um cliente com este e-mail.']);
+                    exit;
+                }
             }
 
             $origin = $asaasId ? 'asaas' : 'manual';
@@ -395,8 +396,8 @@ switch ($action) {
             $addField('asaas_id',           $asaasId);
             $addField('asaas_customer_id',   $asaasId);
             $addField('name',               $name);
-            $addField('email',              $email);
-            $addField('cpf_cnpj',           preg_replace('/\D/', '', $cpfCnpj));
+            $addField('email',              !empty($email) ? $email : null);
+            $addField('cpf_cnpj',           !empty($cpfCnpj) ? preg_replace('/\D/', '', $cpfCnpj) : null);
             $addField('phone',              preg_replace('/\D/', '', $phone));
             $addField('mobile_phone',       preg_replace('/\D/', '', $mobile));
             $addField('address',            $address);

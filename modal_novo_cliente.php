@@ -31,17 +31,17 @@ ini_set('default_charset', 'UTF-8');
 
             <!-- Nome -->
             <div>
-                <label class="block text-sm font-medium text-gray-700 mb-2">Nome Completo *</label>
-                <input type="text" id="clientName" required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                <label class="block text-sm font-medium text-gray-700 mb-2">Nome Completo</label>
+                <input type="text" id="clientName" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
             </div>
 
             <!-- CPF/CNPJ -->
             <div>
                 <label class="block text-sm font-medium text-gray-700 mb-2">
-                    <span id="labelCpfCnpj">CPF *</span>
+                    <span id="labelCpfCnpj">CPF</span>
                 </label>
                 <div class="flex gap-2">
-                    <input type="text" id="clientCpfCnpj" required class="flex-1 px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500" onblur="window.buscarDadosCnpj(this.value)" oninput="window.onCpfCnpjInput(this.value)">
+                    <input type="text" id="clientCpfCnpj" class="flex-1 px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500" onblur="window.buscarDadosCnpj(this.value)" oninput="window.onCpfCnpjInput(this.value)">
                     <button type="button" id="btnBuscarCnpj" onclick="window.buscarDadosCnpj(document.getElementById('clientCpfCnpj').value, true)" class="hidden px-3.5 py-2 bg-slate-800 hover:bg-slate-900 text-white rounded-lg text-xs font-semibold transition items-center gap-1.5 shrink-0">
                         <i class="fas fa-search"></i> Buscar CNPJ
                     </button>
@@ -51,8 +51,8 @@ ini_set('default_charset', 'UTF-8');
 
             <!-- Email -->
             <div>
-                <label class="block text-sm font-medium text-gray-700 mb-2">E-mail *</label>
-                <input type="email" id="clientEmail" required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                <label class="block text-sm font-medium text-gray-700 mb-2">E-mail</label>
+                <input type="email" id="clientEmail" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
             </div>
 
             <!-- Telefone e Celular -->
@@ -62,8 +62,8 @@ ini_set('default_charset', 'UTF-8');
                     <input type="text" id="clientPhone" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
                 </div>
                 <div>
-                    <label class="block text-sm font-medium text-gray-700 mb-2">Celular *</label>
-                    <input type="text" id="clientMobile" required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Celular</label>
+                    <input type="text" id="clientMobile" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
                 </div>
             </div>
 
@@ -182,7 +182,7 @@ ini_set('default_charset', 'UTF-8');
         if (!cpfCnpjInput || !label) return;
 
         if (selected.value === 'JURIDICA') {
-            label.textContent = 'CNPJ *';
+            label.textContent = 'CNPJ';
             if (btnBuscar) {
                 btnBuscar.classList.remove('hidden');
                 btnBuscar.classList.add('inline-flex');
@@ -191,7 +191,7 @@ ini_set('default_charset', 'UTF-8');
                 $('#clientCpfCnpj').mask('00.000.000/0000-00');
             }
         } else {
-            label.textContent = 'CPF *';
+            label.textContent = 'CPF';
             if (btnBuscar) {
                 btnBuscar.classList.add('hidden');
                 btnBuscar.classList.remove('inline-flex');

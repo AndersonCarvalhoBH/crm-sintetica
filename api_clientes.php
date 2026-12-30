@@ -210,64 +210,69 @@ function criarCliente() {
         return;
     }
     
-    // Validar campos obrigatórios
-    $required = ['name', 'cpfCnpj', 'email', 'mobilePhone'];
-    foreach ($required as $field) {
-        if (empty($data[$field])) {
-            http_response_code(400);
-            echo json_encode(['success' => false, 'message' => "Campo obrigatório: $field"]);
-            return;
-        }
+    // Normalizar campos opcionais (sem obrigatoriedade)
+    $data['name']        = trim((string)($data['name'] ?? ''));
+    $data['cpfCnpj']     = trim((string)($data['cpfCnpj'] ?? ''));
+    $data['email']       = trim((string)($data['email'] ?? ''));
+    $data['mobilePhone'] = trim((string)($data['mobilePhone'] ?? ''));
+
+    if ($data['name'] === '') {
+        $data['name'] = 'Cliente ' . date('d/m/Y H:i');
     }
-    
-    // Validar CPF/CNPJ
+
+    // Validar CPF/CNPJ apenas se informado
     $personType = $data['personType'] ?? 'FISICA';
-    if ($personType === 'FISICA') {
-        if (!validarCPF($data['cpfCnpj'])) {
-            http_response_code(400);
-            echo json_encode(['success' => false, 'message' => 'CPF inválido']);
-            return;
-        }
-    } else {
-        if (!validarCNPJ($data['cpfCnpj'])) {
-            http_response_code(400);
-            echo json_encode(['success' => false, 'message' => 'CNPJ inválido']);
-            return;
+    if ($data['cpfCnpj'] !== '') {
+        if ($personType === 'FISICA') {
+            if (!validarCPF($data['cpfCnpj'])) {
+                http_response_code(400);
+                echo json_encode(['success' => false, 'message' => 'CPF inválido']);
+                return;
+            }
+        } else {
+            if (!validarCNPJ($data['cpfCnpj'])) {
+                http_response_code(400);
+                echo json_encode(['success' => false, 'message' => 'CNPJ inválido']);
+                return;
+            }
         }
     }
-    
+
     try {
-        // Verificar se CPF/CNPJ já existe
-        $stmt = $pdo->prepare("SELECT id FROM clients WHERE cpf_cnpj = ?");
-        $stmt->execute([$data['cpfCnpj']]);
-        if ($stmt->fetch()) {
-            http_response_code(400);
-            echo json_encode(['success' => false, 'message' => 'CPF/CNPJ já cadastrado']);
-            return;
+        // Verificar se CPF/CNPJ já existe (apenas se informado)
+        if ($data['cpfCnpj'] !== '') {
+            $stmt = $pdo->prepare("SELECT id FROM clients WHERE cpf_cnpj = ?");
+            $stmt->execute([$data['cpfCnpj']]);
+            if ($stmt->fetch()) {
+                http_response_code(400);
+                echo json_encode(['success' => false, 'message' => 'CPF/CNPJ já cadastrado']);
+                return;
+            }
         }
-        
-        // Verificar se email já existe
-        $stmt = $pdo->prepare("SELECT id FROM clients WHERE email = ?");
-        $stmt->execute([$data['email']]);
-        if ($stmt->fetch()) {
-            http_response_code(400);
-            echo json_encode(['success' => false, 'message' => 'E-mail já cadastrado']);
-            return;
-        }
-        // Verificar se email ja existe na tabela de usuarios
-        $stmt = $pdo->prepare("SELECT id FROM users WHERE email = ?");
-        $stmt->execute([$data['email']]);
-        if ($stmt->fetch()) {
-            http_response_code(400);
-            echo json_encode(['success' => false, 'message' => 'E-mail ja cadastrado como usuario']);
-            return;
+
+        // Verificar se email já existe (apenas se informado)
+        if ($data['email'] !== '') {
+            $stmt = $pdo->prepare("SELECT id FROM clients WHERE email = ?");
+            $stmt->execute([$data['email']]);
+            if ($stmt->fetch()) {
+                http_response_code(400);
+                echo json_encode(['success' => false, 'message' => 'E-mail já cadastrado']);
+                return;
+            }
+            $stmt = $pdo->prepare("SELECT id FROM users WHERE email = ?");
+            $stmt->execute([$data['email']]);
+            if ($stmt->fetch()) {
+                http_response_code(400);
+                echo json_encode(['success' => false, 'message' => 'E-mail ja cadastrado como usuario']);
+                return;
+            }
         }
 
         
         $asaasId = null;
         
-        // Criar cliente no Asaas se API Key estiver configurada
-        if (!empty($asaasApiKey)) {
+        // Criar cliente no Asaas apenas se API Key e CPF/CNPJ estiverem informados
+        if (!empty($asaasApiKey) && $data['cpfCnpj'] !== '') {
             // Preparar dados básicos
             $asaasData = [
                 'name' => $data['name'],
@@ -357,27 +362,30 @@ function criarCliente() {
         }
         
         $pdo->beginTransaction();
-        // Criar usuario de login (tabela users)
-        $defaultPassword = preg_replace('/[^0-9]/', '', $data['cpfCnpj']);
-        $hashedPassword = password_hash($defaultPassword, PASSWORD_DEFAULT);
+        $userId = null;
+        if ($data['email'] !== '') {
+            // Criar usuario de login (tabela users) apenas se houver e-mail
+            $defaultPassword = preg_replace('/[^0-9]/', '', $data['cpfCnpj']) ?: bin2hex(random_bytes(6));
+            $hashedPassword = password_hash($defaultPassword, PASSWORD_DEFAULT);
 
-        $userColumns = ['name', 'email', 'password', 'role'];
-        $userParams = [$data['name'], $data['email'], $hashedPassword, 'client'];
+            $userColumns = ['name', 'email', 'password', 'role'];
+            $userParams = [$data['name'], $data['email'], $hashedPassword, 'client'];
 
-        if ($hasUsersStatusColumn) {
-            $userColumns[] = 'status';
-            $userParams[] = 'active';
+            if ($hasUsersStatusColumn) {
+                $userColumns[] = 'status';
+                $userParams[] = 'active';
+            }
+
+            if ($hasUsersMustChangeColumn) {
+                $userColumns[] = 'must_change_password';
+                $userParams[] = 1;
+            }
+
+            $userPlaceholders = implode(', ', array_fill(0, count($userColumns), '?'));
+            $stmt = $pdo->prepare("INSERT INTO users (" . implode(', ', $userColumns) . ") VALUES ($userPlaceholders)");
+            $stmt->execute($userParams);
+            $userId = $pdo->lastInsertId();
         }
-
-        if ($hasUsersMustChangeColumn) {
-            $userColumns[] = 'must_change_password';
-            $userParams[] = 1;
-        }
-
-        $userPlaceholders = implode(', ', array_fill(0, count($userColumns), '?'));
-        $stmt = $pdo->prepare("INSERT INTO users (" . implode(', ', $userColumns) . ") VALUES ($userPlaceholders)");
-        $stmt->execute($userParams);
-        $userId = $pdo->lastInsertId();
 
         // Inserir cliente no banco de dados
         $asaasCustomerId = $asaasId;
@@ -423,10 +431,10 @@ function criarCliente() {
         $now = date('Y-m-d H:i:s');
         $params = array_merge($params, [
             $data['name'],
-            $data['email'],
-            $data['cpfCnpj'],
-            $data['phone'] ?? null,
-            $data['mobilePhone'],
+            $data['email'] !== '' ? $data['email'] : null,
+            $data['cpfCnpj'] !== '' ? $data['cpfCnpj'] : null,
+            !empty($data['phone']) ? $data['phone'] : null,
+            $data['mobilePhone'] !== '' ? $data['mobilePhone'] : null,
             $data['postalCode'] ?? null,
             $fullAddress ?: null,
             $data['city'] ?? null,
@@ -450,9 +458,10 @@ function criarCliente() {
         // Apenas o cliente principal é sincronizado (acima)
         // Sub-usuários são apenas para acesso ao sistema
         $primaryUserId = null;
+        if ($data['email'] !== '') {
         try {
-            // Senha padrão: CPF/CNPJ sem formatação
-            $defaultPassword = preg_replace('/[^0-9]/', '', $data['cpfCnpj']);
+            // Senha padrão: CPF/CNPJ sem formatação (ou aleatória se não informado)
+            $defaultPassword = preg_replace('/[^0-9]/', '', $data['cpfCnpj']) ?: bin2hex(random_bytes(6));
             $hashedPassword = password_hash($defaultPassword, PASSWORD_DEFAULT);
             
             $stmt = $pdo->prepare("
@@ -485,6 +494,7 @@ function criarCliente() {
         } catch (Exception $e) {
             error_log("Erro ao criar usuário principal: " . $e->getMessage());
             // Não falha a criação do cliente se houver erro ao criar usuário
+        }
         }
         
         $pdo->commit();
