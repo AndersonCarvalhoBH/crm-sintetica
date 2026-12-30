@@ -161,15 +161,13 @@ function renderBoard(leads) {
                                 <button type="button" onclick="quickHideLeadColumn('${col.key_name}')" class="w-full text-left px-3 py-2 text-gray-700 hover:bg-gray-50 flex items-center gap-2">
                                     <i class="fas fa-eye-slash text-gray-400"></i> Ocultar Coluna
                                 </button>
-                                ${!col.is_system ? `
-                                    <button type="button" onclick="openEditLeadColumnModal('${col.key_name}', '${escapeHtml(col.label).replace(/'/g, "\\'")}', '${col.color}')" class="w-full text-left px-3 py-2 text-gray-700 hover:bg-gray-50 flex items-center gap-2">
-                                        <i class="fas fa-pencil-alt text-gray-400"></i> Editar Coluna
-                                    </button>
-                                    <div class="border-t border-gray-100 my-1"></div>
-                                    <button type="button" onclick="promptDeleteLeadColumn('${col.key_name}', '${escapeHtml(col.label).replace(/'/g, "\\'")}', ${count})" class="w-full text-left px-3 py-2 text-red-600 hover:bg-red-50 flex items-center gap-2">
-                                        <i class="fas fa-trash-alt text-red-400"></i> Excluir Coluna
-                                    </button>
-                                ` : ''}
+                                <button type="button" onclick="openEditLeadColumnModal('${col.key_name}', '${escapeHtml(col.label).replace(/'/g, "\\'")}', '${col.color}')" class="w-full text-left px-3 py-2 text-gray-700 hover:bg-gray-50 flex items-center gap-2">
+                                    <i class="fas fa-pencil-alt text-gray-400"></i> Editar Coluna
+                                </button>
+                                <div class="border-t border-gray-100 my-1"></div>
+                                <button type="button" onclick="promptDeleteLeadColumn('${col.key_name}', '${escapeHtml(col.label).replace(/'/g, "\\'")}', ${count})" class="w-full text-left px-3 py-2 text-red-600 hover:bg-red-50 flex items-center gap-2">
+                                    <i class="fas fa-trash-alt text-red-400"></i> Excluir Coluna
+                                </button>
                             </div>
                         </div>
                     </div>
@@ -987,14 +985,12 @@ function renderLeadColumnsManagerList() {
                         <span class="ml-1.5 text-[11px] font-medium text-gray-600 select-none">${isVisible ? 'Visível' : 'Oculta'}</span>
                     </label>
 
-                    ${!col.is_system ? `
-                        <button type="button" onclick="editLeadColumnInForm('${col.key_name}', '${escapeHtml(col.label).replace(/'/g, "\\'")}', '${col.color}')" class="p-1.5 text-gray-400 hover:text-blue-600 rounded-lg hover:bg-gray-100 transition" title="Editar nome/cor">
-                            <i class="fas fa-pencil-alt text-xs"></i>
-                        </button>
-                        <button type="button" onclick="promptDeleteLeadColumn('${col.key_name}', '${escapeHtml(col.label).replace(/'/g, "\\'")}', ${count})" class="p-1.5 text-gray-400 hover:text-red-600 rounded-lg hover:bg-red-50 transition" title="Excluir coluna">
-                            <i class="fas fa-trash-alt text-xs"></i>
-                        </button>
-                    ` : ''}
+                    <button type="button" onclick="editLeadColumnInForm('${col.key_name}', '${escapeHtml(col.label).replace(/'/g, "\\'")}', '${col.color}')" class="p-1.5 text-gray-400 hover:text-blue-600 rounded-lg hover:bg-gray-100 transition" title="Editar nome/cor">
+                        <i class="fas fa-pencil-alt text-xs"></i>
+                    </button>
+                    <button type="button" onclick="promptDeleteLeadColumn('${col.key_name}', '${escapeHtml(col.label).replace(/'/g, "\\'")}', ${count})" class="p-1.5 text-gray-400 hover:text-red-600 rounded-lg hover:bg-red-50 transition" title="Excluir coluna">
+                        <i class="fas fa-trash-alt text-xs"></i>
+                    </button>
                 </div>
             </div>
         `;

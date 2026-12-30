@@ -882,10 +882,19 @@ function deleteKanbanColumn() {
             return;
         }
 
-        if ((int)$col['is_system'] === 1) {
+        // Garantir que reste pelo menos 1 coluna no funil
+        $totalCols = (int)$pdo->query("SELECT COUNT(*) FROM lead_kanban_columns")->fetchColumn();
+        if ($totalCols <= 1) {
             http_response_code(400);
-            echo json_encode(['success' => false, 'message' => 'Colunas padrão do sistema não podem ser excluídas, apenas ocultadas']);
+            echo json_encode(['success' => false, 'message' => 'O funil precisa ter pelo menos uma coluna ativa.']);
             return;
+        }
+
+        // Garantir fallbackStatus válido (diferente da coluna excluída)
+        if ($fallbackStatus === $keyName || empty($fallbackStatus)) {
+            $stFb = $pdo->prepare("SELECT key_name FROM lead_kanban_columns WHERE key_name <> ? ORDER BY position ASC, id ASC LIMIT 1");
+            $stFb->execute([$keyName]);
+            $fallbackStatus = $stFb->fetchColumn() ?: 'new';
         }
 
         // Mover leads existentes para fallbackStatus
